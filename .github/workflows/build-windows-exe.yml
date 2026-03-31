@@ -1,0 +1,37 @@
+name: Build PdfDownloader EXE
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: 코드 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Python 설치
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 의존성 설치
+        shell: powershell
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          playwright install chromium
+          pip install pyinstaller
+
+      - name: EXE 빌드
+        shell: powershell
+        run: |
+          pyinstaller --onefile --name PdfDownloader PdfDownloader.py
+
+      - name: 아티팩트 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: PdfDownloader-windows
+          path: dist/PdfDownloader.exe
+          if-no-files-found: error
